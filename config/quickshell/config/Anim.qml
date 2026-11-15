@@ -1,0 +1,101 @@
+pragma Singleton
+import QtQuick
+import Quickshell
+import Quickshell.Io
+import "../services" as Services
+
+QtObject {
+    id: root
+
+    // "slide" | "parallax" | "none"
+    property string style: "slide"
+
+    property real speedMultiplier: 1.0
+    property string curveStyle: "smooth"
+
+    function setStyle(newStyle) {
+        if (typeof Services.PrefsService !== "undefined")
+            Services.PrefsService.animStyle = newStyle;
+        root.style = newStyle;
+    }
+
+    function setSpeedMultiplier(val) {
+        if (typeof Services.PrefsService !== "undefined")
+            Services.PrefsService.animSpeed = val;
+        root.speedMultiplier = val;
+    }
+
+    function setCurve(val) {
+        if (typeof Services.PrefsService !== "undefined")
+            Services.PrefsService.animCurve = val;
+        root.curveStyle = val;
+    }
+
+    // Standard durations automatically scaled by speedMultiplier
+    readonly property int superFast:  Math.max(0, Math.round(80 / speedMultiplier))
+    readonly property int fast:       Math.max(0, Math.round(100 / speedMultiplier))
+    readonly property int color:      Math.max(0, Math.round(120 / speedMultiplier))
+    readonly property int mediumFast: Math.max(0, Math.round(150 / speedMultiplier))
+    readonly property int normal:     Math.max(0, Math.round(200 / speedMultiplier))
+    readonly property int mediumSlow: Math.max(0, Math.round(250 / speedMultiplier))
+    readonly property int slow:       Math.max(0, Math.round(350 / speedMultiplier))
+    readonly property int slower:     Math.max(0, Math.round(400 / speedMultiplier))
+    readonly property int verySlow:   Math.max(0, Math.round(500 / speedMultiplier))
+    readonly property int extraSlow:  Math.max(0, Math.round(600 / speedMultiplier))
+    readonly property int megaSlow:   Math.max(0, Math.round(900 / speedMultiplier))
+    readonly property int transition: Math.max(0, Math.round(320 / speedMultiplier))
+
+    // Global Curve Modifier
+    readonly property int globalCurve: {
+        if (curveStyle === "spring") return Easing.OutBack;
+        if (curveStyle === "jello") return Easing.OutElastic;
+        if (curveStyle === "cinematic") return Easing.InOutQuart;
+        if (curveStyle === "linear") return Easing.Linear;
+        if (curveStyle === "sharp") return Easing.InQuint;
+        return Easing.OutQuart; // Default to smooth
+    }
+
+    // Physics Parameters
+    readonly property real globalOvershoot: {
+        if (curveStyle === "spring") return 1.12; // Balanced rebound
+        return 1.70158;
+    }
+
+    readonly property real globalAmplitude: {
+        if (curveStyle === "jello") return 0.15; // Barely stretches
+        return 1.0;
+    }
+
+    readonly property real globalPeriod: {
+        if (curveStyle === "jello") return 0.5; // Slower, relaxed wobbles
+        return 0.3;
+    }
+
+    // Easings (Mapping legacy bindings to the new global curve where appropriate)
+    // To ensure a truly unified feel, we route the common transition easings through globalCurve.
+    readonly property int outCubic: globalCurve
+    readonly property int inOutCubic: globalCurve
+    readonly property int outExpo: globalCurve
+    readonly property int outBack: globalCurve
+
+    // Explicit curves for specific UI micro-interactions (not globally mapped unless requested)
+    readonly property int inOutSine: Easing.InOutSine
+    readonly property int outQuad: Easing.OutQuad
+    readonly property int inQuad: Easing.InQuad
+    readonly property int inOutQuad: Easing.InOutQuad
+    readonly property int outElastic: Easing.OutElastic
+    readonly property int inCubic: Easing.InCubic
+    readonly property int linear: Easing.Linear
+
+    property var _conn: Connections {
+        target: Services.PrefsService
+        function onLoaded() {
+            root.style = Services.PrefsService.animStyle;
+            root.speedMultiplier = Services.PrefsService.animSpeed;
+            root.curveStyle = Services.PrefsService.animCurve;
+        }
+        function onAnimStyleChanged() { root.style = Services.PrefsService.animStyle; }
+        function onAnimSpeedChanged() { root.speedMultiplier = Services.PrefsService.animSpeed; }
+        function onAnimCurveChanged() { root.curveStyle = Services.PrefsService.animCurve; }
+    }
+}

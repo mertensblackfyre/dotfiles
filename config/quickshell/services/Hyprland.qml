@@ -33,7 +33,11 @@ Singleton {
         stdout: StdioCollector {
             id: activeWindowCollector
             onStreamFinished: {
-                root.activeWindow = JSON.parse(activeWindowCollector.text);
+                try {
+                    root.activeWindow = JSON.parse(activeWindowCollector.text);
+                } catch (e) {
+                    root.activeWindow = null;
+                }
             }
         }
     }

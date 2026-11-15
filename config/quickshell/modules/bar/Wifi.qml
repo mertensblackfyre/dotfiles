@@ -17,6 +17,8 @@ Item {
 
     width: icon.width - Config.Appearance.padding.large
     height: icon.height - Config.Appearance.padding.large
+    implicitWidth: width
+    implicitHeight: height
 
     Layout.alignment: Qt.AlignHCenter
 
@@ -24,18 +26,23 @@ Item {
         id: icon
         anchors.centerIn: parent
 
+        active: Services.ShellState.visible
         iconText: Services.Icons.getNetworkIcon(root.strength, root.secured)
         pixelSize: Config.Appearance.font.size.extraLarge - 8
         customRadius: Config.Appearance.rounding.normal
 
-        rectColor:"transparent"
-        rectFallbackColor: rectColor
+        rectColor: Qt.rgba(Config.Theme.primary.r, Config.Theme.primary.g, Config.Theme.primary.b, 0.22)
+        rectFallbackColor: "transparent"
 
-        iconColor: Config.Theme.primaryOn
-        iconFallbackColor: iconColor
+        iconColor: Config.Theme.primary
+        iconFallbackColor: Config.Theme.primaryOn
 
         onClicked: {
-            Services.ShellState._show("wifi", 450, 520,"bottom left");
+            if (Services.ShellState.visible) {
+                Services.ShellState._hide();
+            } else {
+                Services.ShellState._show("wifi", 450, 560);
+            }
         }
     }
 }

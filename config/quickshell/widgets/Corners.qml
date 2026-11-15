@@ -26,8 +26,8 @@ Item {
         anchors.top: root.flipH ? undefined : parent.top
         anchors.bottom: root.flipH ? parent.bottom : undefined
 
-        //color: Config.Theme.background
-        color :"red"
+        color: Config.Theme.background
+        //color :"red"
 
         implicitWidth: parent.width / 2
         implicitHeight: parent.height / 2

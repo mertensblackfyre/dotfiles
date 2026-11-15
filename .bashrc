@@ -73,9 +73,6 @@ if [ -f ~/.bash_aliases ]; then
     . ~/.bash_aliases
 fi
 
-if [ -z "$TMUX" ]; then
-    tmux
-fi
 
 if ! shopt -oq posix; then
   if [ -f /usr/share/bash-completion/bash_completion ]; then
@@ -85,5 +82,6 @@ if ! shopt -oq posix; then
   fi
 fi
 
+bind 'set enable-bracketed-paste off'
 # Created by `pipx` on 2026-05-03 11:44:38
 export PATH="$PATH:/home/mertens/.local/bin"

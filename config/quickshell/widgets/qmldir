@@ -8,3 +8,4 @@ Border 1.0 Border.qml
 MaterialIcon 1.0 MaterialIcon.qml
 Corners 1.0 Corners.qml
 IconButton 1.0 IconButton.qml
+TabSwitcher 1.0 TabSwitcher.qml

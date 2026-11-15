@@ -1,0 +1,169 @@
+source = ~/.config/hypr/colors/hyprland-colors.conf
+
+monitor=,preferred,auto,auto
+
+exec-once = hyprpaper & quickshell & hyprsunset
+
+$terminal = ghostty
+$fileManager = nautilus
+$menu = quickshell ipc call win toggle "450" "520"
+
+
+env = XCURSOR_SIZE,24
+env = QT_QPA_PLATFORMTHEME,qt5ct
+
+
+general {
+    gaps_in = 4
+    gaps_out = 5
+    gaps_workspaces = 50
+    border_size = 1
+    col.active_border = $entry_border_color 
+    col.inactive_border = rgba(31313600)
+    resize_on_border = true
+    no_focus_fallback = true
+    allow_tearing = true
+    layout = dwindle
+    snap {
+        enabled = true
+        window_gap = 4
+        monitor_gap = 5
+        respect_gaps = true
+    }
+}
+
+decoration {
+    rounding_power = 2.5
+    rounding = 18
+
+    blur {
+        enabled = true
+        xray = true
+        special = false
+        new_optimizations = true
+        size = 10
+        passes = 3
+        brightness = 1
+        noise = 0.05
+        contrast = 0.89
+        vibrancy = 0.5
+        vibrancy_darkness = 0.5
+        popups = false
+        popups_ignorealpha = 0.6
+        input_methods = true
+        input_methods_ignorealpha = 0.8
+    }
+
+    shadow {
+        enabled = true
+        range = 20
+        offset = 0 2
+        render_power = 10
+        color = rgba(00000020)
+    }
+
+    dim_inactive = true
+    dim_strength = 0.05
+    dim_special = 0.2
+}
+
+animations {
+    enabled = true
+
+    bezier = expressiveFastSpatial, 0.42, 1.67, 0.21, 0.90
+    bezier = expressiveSlowSpatial, 0.39, 1.29, 0.35, 0.98
+    bezier = expressiveDefaultSpatial, 0.38, 1.21, 0.22, 1.00
+    bezier = emphasizedDecel, 0.05, 0.7, 0.1, 1
+    bezier = emphasizedAccel, 0.3, 0, 0.8, 0.15
+    bezier = standardDecel, 0, 0, 0, 1
+    bezier = menu_decel, 0.1, 1, 0, 1
+    bezier = menu_accel, 0.52, 0.03, 0.72, 0.08
+    bezier = stall, 1, -0.1, 0.7, 0.85
+
+    animation = windowsIn, 1, 3, emphasizedDecel, popin 80%
+    animation = fadeIn, 1, 3, emphasizedDecel
+    animation = windowsOut, 1, 2, emphasizedDecel, popin 90%
+    animation = fadeOut, 1, 2, emphasizedDecel
+    animation = windowsMove, 1, 3, emphasizedDecel, slide
+    animation = border, 1, 10, emphasizedDecel
+    animation = layersIn, 1, 2.7, emphasizedDecel, popin 93%
+    animation = layersOut, 1, 2.4, menu_accel, popin 94%
+    animation = fadeLayersIn, 1, 0.5, menu_decel
+    animation = fadeLayersOut, 1, 2.7, stall
+    animation = workspaces, 1, 7, menu_decel, slide
+    animation = specialWorkspaceIn, 1, 2.8, emphasizedDecel, slidevert
+    animation = specialWorkspaceOut, 1, 1.2, emphasizedAccel, slidevert
+    animation = zoomFactor, 1, 3, standardDecel
+}
+
+dwindle {
+    preserve_split = true
+    smart_split = false
+    smart_resizing = false
+}
+
+misc {
+    force_default_wallpaper = -1
+}
+
+$mainMod = SUPER
+
+bind = $mainMod, RETURN, exec, $terminal
+bind = $mainMod SHIFT, q, killactive,
+bind = $mainMod SHIFT, e, exit,
+bind = $mainMod, v, togglefloating,
+bind = $mainMod, d, exec, $menu
+bind = $mainMod, p, pseudo,
+bind = $mainMod SHIFT, x, exec, hyprlock
+bind = $mainMod, l, movefocus, r
+bind = $mainMod, h, movefocus, l
+bind = $mainMod, k, movefocus, u
+bind = $mainMod, j, movefocus, d
+
+bind = $mainMod, 1, workspace, 1
+bind = $mainMod, 2, workspace, 2
+bind = $mainMod, 3, workspace, 3
+bind = $mainMod, 4, workspace, 4
+bind = $mainMod, 5, workspace, 5
+bind = $mainMod, 6, workspace, 6
+bind = $mainMod, 7, workspace, 7
+bind = $mainMod, 8, workspace, 8
+bind = $mainMod, 9, workspace, 9
+bind = $mainMod, 0, workspace, 10
+
+bind = $mainMod SHIFT, 1, movetoworkspace, 1
+bind = $mainMod SHIFT, 2, movetoworkspace, 2
+bind = $mainMod SHIFT, 3, movetoworkspace, 3
+bind = $mainMod SHIFT, 4, movetoworkspace, 4
+bind = $mainMod SHIFT, 5, movetoworkspace, 5
+bind = $mainMod SHIFT, 6, movetoworkspace, 6
+bind = $mainMod SHIFT, 7, movetoworkspace, 7
+bind = $mainMod SHIFT, 8, movetoworkspace, 8
+bind = $mainMod SHIFT, 9, movetoworkspace, 9
+bind = $mainMod SHIFT, 0, movetoworkspace, 10
+
+bind = $mainMod, F, fullscreen
+
+bind = $mainMod, PRINT, exec, hyprshot -o ~/Pictures/Screenshots -m window
+bind = , PRINT, exec, hyprshot -o ~/Pictures/Screenshots -m output
+bind = $shiftMod, PRINT, exec, hyprshot -o ~/Pictures/Screenshots -m region
+
+bind = $mainMod, S, togglespecialworkspace, magic
+bind = $mainMod SHIFT, S, movetoworkspace, special:magic
+
+bind = $mainMod, mouse_down, workspace, e+1
+bind = $mainMod, mouse_up, workspace, e-1
+
+bindm = $mainMod, mouse:272, movewindow
+bindm = $mainMod, mouse:273, resizewindow
+
+bindle = , XF86AudioRaiseVolume, exec, pactl set-sink-volume 0 +5%
+bindle = , XF86AudioLowerVolume, exec, pactl set-sink-volume 0 -5%
+bindle = , XF86AudioMute, exec, wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle
+bindle = , XF86AudioPlay, exec, playerctl play-pause
+bindle = , XF86AudioNext, exec, playerctl next
+bindle = , XF86AudioPrev, exec, playerctl previous
+bindle = , XF86MonBrightnessDown, exec, brightnessctl --min-val=2 -q set 5%-
+bindle = , XF86MonBrightnessUp, exec, brightnessctl -q set 5%+
+
+exec-once = dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP

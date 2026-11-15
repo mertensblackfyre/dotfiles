@@ -52,7 +52,7 @@ Item {
         iconFallbackColor: iconColor
 
         onClicked: {
-            Services.ShellState._show("battery", 500, 200);
+            Services.ShellState._show("battery", 480, 260);
         }
     }
 }

@@ -85,7 +85,7 @@ Item {
                     target: refreshBtn.iconItem
                     from: 0
                     to: 360
-                    duration: 900
+                    duration: Config.Anim.megaSlow
                     loops: Animation.Infinite
                     running: refreshBtn.isScanning
                     easing.type: Easing.Linear

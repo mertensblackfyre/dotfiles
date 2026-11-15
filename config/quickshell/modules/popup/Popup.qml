@@ -46,23 +46,7 @@ PanelWindow {
 
         topRightRadius: Config.Appearance.rounding.normal
 
-        Behavior on implicitHeight {
-                    Widgets.Anim {
-                        duration: Config.Appearance.anim.curves.expressiveFastSpatialDuration
-                        easing.type: Easing.BezierSpline
-                        easing.bezierCurve:Config.Appearance.anim.curves.expressiveFastSpatial
-                    }
-                }
-
-                Behavior on implicitWidth {
-
-                    Widgets.Anim {
-                        duration: Config.Appearance.anim.curves.expressiveFastSpatialDuration
-                        easing.type: Easing.BezierSpline
-                        easing.bezierCurve:Config.Appearance.anim.curves.expressiveFastSpatial
-                    }
-                                    }
-              HoverHandler {
+        HoverHandler {
             id: winHover
             onHoveredChanged: {
                 if (!hovered)
@@ -85,19 +69,52 @@ PanelWindow {
             flip: true
             flipH: true
         }
-        Loader {
-            anchors.fill: parent
-            sourceComponent: {
-                switch (Services.ShellState.active) {
-                case "wifi":
-                    return wifiComponent;
-                case "bt":
-                    return bluetoothComponent;
-                case "battery":
-                    return battComponent;
-                default:
-                    return null;
 
+        Column {
+            anchors.fill: parent
+            spacing: 0
+
+            Widgets.TabSwitcher {
+                id: tabSwitcher
+                width: parent.width
+                orientation: "horizontal"
+                divider: true
+                currentPage: Services.ShellState.active
+                model: [
+                    { key: "wifi", icon: "wifi", label: "Wi-Fi" },
+                    { key: "bt", icon: "bluetooth", label: "Bluetooth" },
+                    { key: "battery", icon: "battery_charging_full", label: "Battery" }
+                ]
+                onPageChanged: function(key) {
+                    if (key === "battery") {
+                        Services.ShellState.panelWidth = 480;
+                        Services.ShellState.panelHeight = 260;
+                    } else {
+                        Services.ShellState.panelWidth = 450;
+                        Services.ShellState.panelHeight = 560;
+                    }
+                    Services.ShellState.active = key;
+                }
+            }
+
+            Item {
+                width: parent.width
+                height: parent.height - tabSwitcher.height
+
+                Loader {
+                    anchors.fill: parent
+                    sourceComponent: {
+                        switch (Services.ShellState.active) {
+                        case "wifi":
+                            return wifiComponent;
+                        case "bt":
+                            return bluetoothComponent;
+                        case "battery":
+                            return battComponent;
+                        default:
+                            return null;
+                        }
+                    }
                 }
             }
         }

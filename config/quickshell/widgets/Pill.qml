@@ -17,18 +17,18 @@ Rectangle {
 
     property int cornerRadius: 0
 
-    property int _width: parent.width
+    property int _width: parent ? parent.width : 40
     property int _height: contentColumn.implicitHeight + Config.Appearance.padding.large * 2
 
     radius: cornerRadius
 
-    implicitWidth: _width - 8
+    implicitWidth: Math.max(0, _width - 8)
     implicitHeight: _height
 
-    color: Config.Theme.surfaceLayer(Config.Theme.primary,1);
+    color: Config.Theme.surfaceLayer(Config.Theme.primary, 1);
 
     Behavior on color {
-        ColorAnimation {}
+        ColorAnim {}
     }
 
     HoverHandler {

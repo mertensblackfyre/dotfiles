@@ -48,23 +48,6 @@ PanelWindow {
 
         expand: true
 
-        Behavior on implicitHeight {
-            Widgets.Anim {
-                duration: Config.Appearance.anim.curves.expressiveFastSpatialDuration
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Config.Appearance.anim.curves.expressiveFastSpatial
-            }
-        }
-
-        Behavior on implicitWidth {
-
-            Widgets.Anim {
-                duration: Config.Appearance.anim.curves.expressiveFastSpatialDuration
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Config.Appearance.anim.curves.expressiveFastSpatial
-            }
-        }
-
         HoverHandler {
             id: winHover
             onHoveredChanged: {
@@ -88,6 +71,7 @@ PanelWindow {
         }
 
         Loader {
+            id: appLoader
             anchors.fill: parent
             sourceComponent: Component {
                 Components.AppLauncher {
@@ -107,6 +91,9 @@ PanelWindow {
         win._height = parseInt(h) || 520;
         win._visible = true;
         win._expand = true;
+        if (appLoader.item && typeof appLoader.item._reset === "function") {
+            appLoader.item._reset();
+        }
     }
 
     IpcHandler {

@@ -1,3 +1,5 @@
 module quickshell
 
 singleton Hyprland 1.0 services/Hyprland.qml
+singleton Anim 1.0 config/Anim.qml
+singleton PrefsService 1.0 services/PrefsService.qml

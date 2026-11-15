@@ -8,8 +8,8 @@ import "../../config" as Config
 Item {
     id: root
 
-    property bool isBluetoothOn: true
-    property bool isConnected: false
+    property bool isBluetoothOn: Services.Bluetooth.btPowered
+    property bool isConnected: Services.Bluetooth.allDevices.some(d => d.connected)
 
     width: icon.width - Config.Appearance.padding.large
     height: icon.height - Config.Appearance.padding.large
@@ -39,7 +39,7 @@ Item {
         iconFallbackColor: iconColor
 
         onClicked: {
-            Services.ShellState._show("bt", 450, 520);
+            Services.ShellState._show("bt", 450, 560);
         }
     }
 }

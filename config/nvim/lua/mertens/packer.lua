@@ -15,15 +15,20 @@ return require('packer').startup(function(use)
 
 
 
-    use { "scottmckendry/cyberdream.nvim" }
 
     -- Themses
+ 
+    use { "scottmckendry/cyberdream.nvim" }
+    use "yorumicolors/yorumi.nvim"
     -- use { "vague2k/vague.nvim" }
-    use { "EdenEast/nightfox.nvim" }
+    -- use { "EdenEast/nightfox.nvim" }
     --use { 'decaycs/decay.nvim', as = 'decay' }
     --use "tjdevries/colorbuddy.nvim"
-use {"dchinmay2/alabaster.nvim"}
-    use 'andweeb/presence.nvim'
+    --use {"dchinmay2/alabaster.nvim"}
+
+use 'jiriks74/presence.nvim'
+
+
 
     use {
         "windwp/nvim-autopairs",

@@ -15,10 +15,11 @@ Widgets.StyledText {
     }
 
     text: Qt.formatTime(root.now, "hh\nmm")
-    color:Config.Theme.backgroundOn
-    font.pointSize: Config.Appearance.font.size.normal - 2
+    color: Config.Theme.backgroundOn
+    font.family: Config.Appearance.font.family.clock
+    font.pixelSize: Config.Appearance.font.size.normal
     font.bold: true
-    verticalAlignment:Text.AlignVCenter
+    verticalAlignment: Text.AlignVCenter
     horizontalAlignment: Text.AlignHCenter
     rotation: 0
 }

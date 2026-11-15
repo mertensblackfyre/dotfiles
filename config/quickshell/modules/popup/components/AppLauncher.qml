@@ -1,233 +1,367 @@
 pragma ComponentBehavior: Bound
 import Quickshell
 import QtQuick
+import QtQuick.Controls
 import "../../../widgets" as Widgets
 import "../../../config" as Config
 
 Item {
     id: root
 
-    property string searchText: ""
-    property int selectedIndex: 0
     signal closeRequested
 
-    property var filteredApps: {
-        let apps = DesktopEntries.applications.values;
-        if (searchText === "")
-            return apps;
-        const q = searchText.toLowerCase();
-        return apps.filter(a => a.name.toLowerCase().includes(q));
+    // ── State ─────────────────────────────────────────────────────────────────
+    property bool   loading:  true
+    property int    selIndex: -1
+    property string query:    ""
+
+    readonly property var apps: DesktopEntries.applications.values
+
+    readonly property var filteredApps: {
+        if (loading || !apps) return [];
+        var q = query.toLowerCase().trim();
+        if (q === "")
+            return apps.slice().sort(function(a, b) { return (a.name || "").localeCompare(b.name || ""); });
+        return apps.filter(function(a) {
+            var an = (a.name || "").toLowerCase();
+            var ad = (a.description || "").toLowerCase();
+            return an.indexOf(q) !== -1 || ad.indexOf(q) !== -1;
+        }).sort(function(a, b) {
+            var an = (a.name || "").toLowerCase();
+            var bn = (b.name || "").toLowerCase();
+            var ai = an.indexOf(q);
+            var bi = bn.indexOf(q);
+            var rankA = ai >= 0 ? ai : 999;
+            var rankB = bi >= 0 ? bi : 999;
+            if (rankA !== rankB) return rankA - rankB;
+            return an.localeCompare(bn);
+        });
     }
 
-    onFilteredAppsChanged: selectedIndex = 0
+    // ── Init / reset ─────────────────────────────────────────────────────────
+    function _reset() {
+        loading  = true;
+        searchInput.text = "";
+        query    = "";
+        selIndex = -1;
+        delayTimer.restart();
+        focusTimer.restart();
+    }
 
-    Keys.onUpPressed: selectedIndex = Math.max(0, selectedIndex - 1)
-    Keys.onDownPressed: selectedIndex = Math.min(filteredApps.length - 1, selectedIndex + 1)
-    Keys.onReturnPressed: {
-        if (filteredApps[selectedIndex]) {
-            filteredApps[selectedIndex].execute();
-            searchInput.text = "";
-            root.closeRequested();
+    Timer {
+        id: delayTimer
+        interval: 150
+        onTriggered: {
+            root.loading  = false;
+            root.selIndex = root.filteredApps.length > 0 ? 0 : -1;
         }
     }
 
-    Keys.onEscapePressed:{
-            root.closeRequested()         }
+    Timer {
+        id: focusTimer
+        interval: 60
+        onTriggered: searchInput.forceActiveFocus()
+    }
 
+    // ── Launch ────────────────────────────────────────────────────────────────
+    function launch(entry) {
+        entry.execute();
+        root.closeRequested();
+    }
+
+    Component.onCompleted: _reset()
+
+    // ── Layout — list on top, search bar at bottom ───────────────────────────
     Column {
         anchors.fill: parent
-        anchors.margins: Config.Appearance.padding.normal
-        spacing: Config.Appearance.spacing.normal
+        anchors.margins: Config.Appearance.spacing.normal
+        spacing: Config.Appearance.spacing.small
 
-        // search bar
+        // ── App list ──────────────────────────────────────────────────────────
         Item {
-            id: search
-            anchors {
-                left: parent.left
-                right: parent.right
+            width:  parent.width
+            height: parent.height - searchBar.height - parent.spacing
+
+            // Loading spinner
+            Column {
+                anchors.centerIn: parent
+                spacing: 12
+                visible: root.loading
+
+                Text {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text:           "sync"
+                    font.family:    Config.Appearance.font.family.material
+                    font.pixelSize: 32
+                    color:          Qt.rgba(Config.Theme.primary.r, Config.Theme.primary.g, Config.Theme.primary.b, 0.4)
+
+                    RotationAnimation on rotation {
+                        loops:    Animation.Infinite
+                        from:     0
+                        to:       360
+                        duration: Config.Anim.megaSlow
+                        running:  root.loading
+                    }
+                }
+
+                Text {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text:           "Initializing…"
+                    color:          Qt.rgba(Config.Theme.surfaceOn.r, Config.Theme.surfaceOn.g, Config.Theme.surfaceOn.b, 0.45)
+                    font.family:    Config.Appearance.font.family.sans
+                    font.pixelSize: Config.Appearance.font.size.normal
+                }
             }
-            implicitHeight: 40
 
-            Rectangle {
-                anchors {
-                    fill: parent
-                    leftMargin: 10
-                    rightMargin: 10
-                }
-                height: 32
-                radius: Config.Appearance.rounding.small
-                color: Qt.rgba(1, 1, 1, 0.06)
-                border.color: searchInput.activeFocus ? Qt.rgba(Config.Theme.primary.r, Config.Theme.primary.g, Config.Theme.primary.b, 0.55) : Qt.rgba(1, 1, 1, 0.12)
-                border.width: 1
-                Behavior on border.color {
-                    Widgets.ColorAnim {}
+            // Empty / no results
+            Column {
+                anchors.centerIn: parent
+                spacing: 10
+                visible: !root.loading && root.filteredApps.length === 0
+
+                Text {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text:           root.query !== "" ? "search_off" : "apps"
+                    font.family:    Config.Appearance.font.family.material
+                    font.pixelSize: 32
+                    color:          Qt.rgba(Config.Theme.surfaceOn.r, Config.Theme.surfaceOn.g, Config.Theme.surfaceOn.b, 0.30)
                 }
 
-                MouseArea {
-                    anchors.fill: parent
-                    onClicked: searchInput.forceActiveFocus()
-                }
-
-                Widgets.StyledText {
-                    anchors {
-                        left: parent.left
-                        leftMargin: Config.Appearance.spacing.small
-                        verticalCenter: parent.verticalCenter
-                    }
-                    text: "Search..."
+                Text {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text:           root.query !== "" ? "No results" : "No apps found"
+                    color:          Qt.rgba(Config.Theme.surfaceOn.r, Config.Theme.surfaceOn.g, Config.Theme.surfaceOn.b, 0.45)
+                    font.family:    Config.Appearance.font.family.sans
                     font.pixelSize: Config.Appearance.font.size.normal
-                    color: Qt.rgba(1, 1, 1, 0.22)
-                    visible: searchInput.text === ""
+                }
+            }
+
+            // App ListView
+            ListView {
+                id: appList
+                anchors.fill:   parent
+                visible:        !root.loading && root.filteredApps.length > 0
+                model:          root.filteredApps
+                clip:           true
+                spacing:        3
+                boundsBehavior: Flickable.StopAtBounds
+
+                ScrollBar.vertical: ScrollBar {
+                    policy: ScrollBar.AsNeeded
+                    contentItem: Rectangle {
+                        implicitWidth:  3
+                        implicitHeight: 40
+                        radius:         width / 2
+                        color:          Qt.rgba(Config.Theme.surfaceOn.r, Config.Theme.surfaceOn.g, Config.Theme.surfaceOn.b, 0.20)
+                    }
+                    background: Item {}
                 }
 
-                TextInput {
-                    id: searchInput
-                    focus: true
-                    activeFocusOnPress: true
-                    anchors {
-                        left: parent.left
-                        leftMargin: Config.Appearance.spacing.small
-                        right: parent.right
-                        rightMargin: Config.Appearance.spacing.smaller
-                        top: parent.top
-                        bottom: parent.bottom
-                    }
-                    verticalAlignment: TextInput.AlignVCenter
-                    color: Config.Theme.surfaceOn
-                    font.pixelSize: Config.Appearance.font.size.normal
-                    selectionColor: Qt.rgba(Config.Theme.primary.r, Config.Theme.primary.g, Config.Theme.primary.b, 0.35)
-                    clip: true
-                    onTextChanged: root.searchText = text
+                delegate: Rectangle {
+                    id: appRow
+                    required property var modelData
+                    required property int index
 
-                    Keys.onUpPressed: root.selectedIndex = Math.max(0, root.selectedIndex - 1)
-                    Keys.onDownPressed: root.selectedIndex = Math.min(root.filteredApps.length - 1, root.selectedIndex + 1)
-                    Keys.onReturnPressed: {
-                        const app = root.filteredApps[root.selectedIndex];
-                        if (app) {
-                            app.execute();
+                    width:  appList.width - 4
+                    height: 46
+                    radius: Config.Appearance.rounding.small
 
-                            searchInput.text = "";
-                            root.closeRequested();
+                    readonly property bool isSel: root.selIndex === appRow.index
+
+                    color: isSel
+                        ? Qt.rgba(Config.Theme.primary.r, Config.Theme.primary.g, Config.Theme.primary.b, 0.14)
+                        : rowHov.hovered
+                            ? Qt.rgba(Config.Theme.surfaceOn.r, Config.Theme.surfaceOn.g, Config.Theme.surfaceOn.b, 0.06)
+                            : "transparent"
+                    border.color: isSel
+                        ? Qt.rgba(Config.Theme.primary.r, Config.Theme.primary.g, Config.Theme.primary.b, 0.30)
+                        : "transparent"
+                    border.width: 1
+
+                    Behavior on color        { ColorAnimation { duration: Config.Anim.fast; easing.type: Config.Anim.globalCurve } }
+                    Behavior on border.color { ColorAnimation { duration: Config.Anim.fast; easing.type: Config.Anim.globalCurve } }
+
+                    Row {
+                        anchors {
+                            left:           parent.left;  leftMargin:  12
+                            right:          parent.right; rightMargin: 12
+                            verticalCenter: parent.verticalCenter
                         }
+                        spacing: 12
+
+                        // App icon with material-icon fallback
+                        Item {
+                            width:  28
+                            height: 28
+                            anchors.verticalCenter: parent.verticalCenter
+
+                            Loader {
+                                id: iconLoader
+                                anchors.fill: parent
+                                asynchronous: true
+                                active:       true
+
+                                sourceComponent: Image {
+                                    source: {
+                                        var s = appRow.modelData.icon ?? "";
+                                        if (s === "") return "";
+                                        if (s.startsWith("/")) return "file://" + s;
+                                        return "image://icon/" + s;
+                                    }
+                                    fillMode:          Image.PreserveAspectFit
+                                    smooth:            true
+                                    sourceSize.width:  28
+                                    sourceSize.height: 28
+                                    onStatusChanged: {
+                                        if (status === Image.Error || status === Image.Null)
+                                            Qt.callLater(function() { iconLoader.active = false; });
+                                    }
+                                }
+                            }
+
+                            // Fallback
+                            Rectangle {
+                                anchors.fill: parent
+                                radius:       7
+                                color:        Qt.rgba(Config.Theme.primary.r, Config.Theme.primary.g, Config.Theme.primary.b, 0.18)
+                                visible:      !iconLoader.active
+                                            || (iconLoader.item && iconLoader.item.status !== Image.Ready)
+
+                                Text {
+                                    anchors.centerIn: parent
+                                    text:           "apps"
+                                    font.family:    Config.Appearance.font.family.material
+                                    font.pixelSize: 16
+                                    color:          Config.Theme.primary
+                                }
+                            }
+                        }
+
+                        // App name
+                        Text {
+                            width:              parent.width - 28 - parent.spacing
+                            anchors.verticalCenter: parent.verticalCenter
+                            text:               appRow.modelData.name
+                            font.family:        Config.Appearance.font.family.sans
+                            font.pixelSize:     Config.Appearance.font.size.normal
+                            color:              appRow.isSel ? Config.Theme.primary : Config.Theme.surfaceOn
+                            elide:              Text.ElideRight
+                            Behavior on color { ColorAnimation { duration: Config.Anim.fast; easing.type: Config.Anim.globalCurve } }
+                        }
+                    }
+
+                    HoverHandler {
+                        id: rowHov
+                        cursorShape: Qt.PointingHandCursor
+                    }
+
+                    MouseArea {
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        onEntered:    root.selIndex = appRow.index
+                        onClicked:    root.launch(appRow.modelData)
                     }
                 }
             }
         }
 
-        // app list
-        Item {
-            width: parent.width
-            height: parent.height - search.height - parent.spacing
+        // ── Search bar (bottom) ───────────────────────────────────────────────
+        Rectangle {
+            id: searchBar
+            width:  parent.width
+            height: 44
+            radius: Config.Appearance.rounding.normal
+            color:  Qt.rgba(Config.Theme.surfaceContainerHigh.r,
+                            Config.Theme.surfaceContainerHigh.g,
+                            Config.Theme.surfaceContainerHigh.b, 0.90)
+            border.color: searchInput.activeFocus
+                ? Qt.rgba(Config.Theme.primary.r, Config.Theme.primary.g, Config.Theme.primary.b, 0.55)
+                : Qt.rgba(Config.Theme.surfaceOn.r, Config.Theme.surfaceOn.g, Config.Theme.surfaceOn.b, 0.10)
+            border.width: 1
+            Behavior on border.color { ColorAnimation { duration: Config.Anim.color; easing.type: Config.Anim.globalCurve } }
 
-            Flickable {
-                id: flick
+            MouseArea {
                 anchors.fill: parent
-                contentWidth: width
-                contentHeight: appList.implicitHeight
-                clip: true
-                boundsBehavior: Flickable.StopAtBounds
+                onClicked:    searchInput.forceActiveFocus()
+            }
 
-                function scrollToSelected() {
-                    const itemHeight = 42 + Config.Appearance.spacing.small;
-                    const itemY = root.selectedIndex * itemHeight;
-                    const itemBottom = itemY + 42;
+            Row {
+                anchors { fill: parent; leftMargin: 14; rightMargin: 14 }
+                spacing: 10
 
-                    if (itemY < contentY)
-                        contentY = itemY;
-                    else if (itemBottom > contentY + height)
-                        contentY = itemBottom - height;
+                // Search icon
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text:           "search"
+                    font.family:    Config.Appearance.font.family.material
+                    font.pixelSize: 18
+                    color: searchInput.activeFocus
+                        ? Qt.rgba(Config.Theme.primary.r, Config.Theme.primary.g, Config.Theme.primary.b, 0.75)
+                        : Qt.rgba(Config.Theme.surfaceOn.r, Config.Theme.surfaceOn.g, Config.Theme.surfaceOn.b, 0.40)
+                    Behavior on color { ColorAnimation { duration: Config.Anim.color; easing.type: Config.Anim.globalCurve } }
                 }
 
-                Column {
-                    id: appList
-                    width: flick.width
-                    spacing: Config.Appearance.spacing.small
+                // Input + placeholder
+                Item {
+                    width:  parent.width - 28 - parent.spacing
+                    height: parent.height
+                    anchors.verticalCenter: parent.verticalCenter
 
-                    Repeater {
-                        model: root.filteredApps
-                        delegate: Item {
-                            id: app
-                            required property var modelData
-                            required property int index
-                            implicitWidth: flick.width
-                            height: 42
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text:           "Search apps…"
+                        font.family:    Config.Appearance.font.family.sans
+                        font.pixelSize: Config.Appearance.font.size.normal
+                        color:          Qt.rgba(Config.Theme.surfaceOn.r, Config.Theme.surfaceOn.g, Config.Theme.surfaceOn.b, 0.35)
+                        visible:        searchInput.text === ""
+                    }
 
-                            // auto scroll to keep selected item visible
-                            onIndexChanged: {
-                                if (index === root.selectedIndex) {
-                                    let itemY = index * (height + Config.Appearance.spacing.small);
-                                    if (itemY < flick.contentY)
-                                        flick.contentY = itemY;
-                                    else if (itemY + height > flick.contentY + flick.height)
-                                        flick.contentY = itemY + height - flick.height;
-                                }
+                    TextInput {
+                        id: searchInput
+                        anchors { fill: parent; topMargin: 2; bottomMargin: 2 }
+                        verticalAlignment: TextInput.AlignVCenter
+                        font.family:    Config.Appearance.font.family.sans
+                        font.pixelSize: Config.Appearance.font.size.normal
+                        color:          Config.Theme.surfaceOn
+                        selectionColor: Qt.rgba(Config.Theme.primary.r, Config.Theme.primary.g, Config.Theme.primary.b, 0.35)
+                        clip:           true
+
+                        onTextChanged: {
+                            root.query    = text;
+                            root.selIndex = root.filteredApps.length > 0 ? 0 : -1;
+                            if (root.filteredApps.length > 0)
+                                appList.positionViewAtIndex(0, ListView.Beginning);
+                        }
+
+                        Keys.onUpPressed: {
+                            if (root.selIndex > 0) {
+                                root.selIndex--;
+                                appList.positionViewAtIndex(root.selIndex, ListView.Contain);
                             }
+                        }
 
-                            Rectangle {
-                                anchors.fill: parent
-                                anchors.leftMargin: Config.Appearance.spacing.small
-                                anchors.rightMargin: Config.Appearance.spacing.small
-                                radius: Config.Appearance.rounding.small
-                                color: root.selectedIndex === app.index ? Qt.rgba(Config.Theme.primary.r, Config.Theme.primary.g, Config.Theme.primary.b, 0.15) : hov.hovered ? Qt.rgba(Config.Theme.primary.r, Config.Theme.primary.g, Config.Theme.primary.b, 0.07) : "transparent"
-                                border.color: root.selectedIndex === app.index ? Qt.rgba(Config.Theme.primary.r, Config.Theme.primary.g, Config.Theme.primary.b, 0.35) : Qt.rgba(Config.Theme.primary.r, Config.Theme.primary.g, Config.Theme.primary.b, 0.10)
-                                border.width: 1
-                                Behavior on color {
-                                    ColorAnimation {
-                                        duration: 100
-                                    }
-                                }
-
-                                Row {
-                                    anchors.fill: parent
-                                    anchors.leftMargin: Config.Appearance.spacing.normal
-                                    anchors.rightMargin: Config.Appearance.spacing.normal
-                                    spacing: Config.Appearance.spacing.normal
-
-                                    Image {
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        width: 28
-                                        height: 28
-                                        source: "image://icon/" + app.modelData.icon
-                                        sourceSize: Qt.size(28, 28)
-                                    }
-
-                                    Widgets.StyledText {
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        text: app.modelData.name
-                                        font.pixelSize: Config.Appearance.font.size.normal
-                                        color: root.selectedIndex === app.index ? Config.Theme.primary : Config.Theme.surfaceOn
-                                        width: parent.width - 44
-                                        elide: Text.ElideRight
-                                        Behavior on color {
-                                            ColorAnimation {
-                                                duration: 100
-                                            }
-                                        }
-                                    }
-                                }
-
-                                HoverHandler {
-                                    id: hov
-                                    onHoveredChanged: if (hovered)
-                                        root.selectedIndex = app.index
-                                }
-
-                                MouseArea {
-                                    anchors.fill: parent
-                                    onClicked: {
-                                        searchInput.text = "";
-                                        app.modelData.execute();
-                                        root.closeRequested();
-                                    }
-                                }
+                        Keys.onDownPressed: {
+                            if (root.selIndex < root.filteredApps.length - 1) {
+                                root.selIndex++;
+                                appList.positionViewAtIndex(root.selIndex, ListView.Contain);
                             }
+                        }
+
+                        Keys.onReturnPressed: {
+                            if (root.selIndex >= 0 && root.selIndex < root.filteredApps.length)
+                                root.launch(root.filteredApps[root.selIndex]);
+                        }
+
+                        Keys.onEscapePressed: function(event) {
+                            event.accepted = true;
+                            if (text !== "")
+                                text = "";
+                            else
+                                root.closeRequested();
                         }
                     }
                 }
             }
         }
     }
-
-    Component.onCompleted: searchInput.forceActiveFocus()
-    onSelectedIndexChanged: flick.scrollToSelected()
 }

@@ -19,10 +19,9 @@ Item {
     property int powerProfile: 1
 
     Behavior on opacity {
-        Widgets.Anim {
-            duration: Config.Appearance.anim.curves.expressiveEffectsDuration
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: Config.Appearance.anim.curves.expressiveEffects
+        NumberAnimation {
+            duration: Config.Anim.fast
+            easing.type: Config.Anim.globalCurve
         }
     }
 
@@ -92,17 +91,14 @@ Item {
         color: root.charging ? Config.Theme.tertiary : root.percent <= 25 ? Config.Theme.error : "#a6d189"
 
         Behavior on width {
-            Widgets.Anim {
-                duration: Config.Appearance.anim.curves.expressiveDefaultSpatialDuration
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Config.Appearance.anim.curves.expressiveDefaultSpatial
+            NumberAnimation {
+                duration: Config.Anim.slow
+                easing.type: Config.Anim.globalCurve
             }
         }
 
         Behavior on color {
-            Widgets.ColorAnim {
-                duration: Config.Appearance.anim.curves.expressiveEffectsDuration
-            }
+            ColorAnimation { duration: Config.Anim.color; easing.type: Config.Anim.globalCurve }
         }
 
         Widgets.StyledText {
@@ -138,10 +134,9 @@ Item {
 
         // Added width behavior so both sides resize smoothly in sync
         Behavior on width {
-            Widgets.Anim {
-                duration: Config.Appearance.anim.curves.expressiveDefaultSpatialDuration
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Config.Appearance.anim.curves.expressiveDefaultSpatial
+            NumberAnimation {
+                duration: Config.Anim.slow
+                easing.type: Config.Anim.globalCurve
             }
         }
     }

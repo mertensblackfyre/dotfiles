@@ -10,7 +10,7 @@ Text {
     property string animateProp: "scale"
     property real animateFrom: 0
     property real animateTo: 1
-    property int animateDuration: Config.Appearance.anim.durations.normal
+    property int animateDuration: Config.Anim.normal
 
     renderType: Text.NativeRendering
     textFormat: Text.PlainText
@@ -28,12 +28,12 @@ Text {
         SequentialAnimation {
             Anim {
                 to: root.animateFrom
-                easing.bezierCurve: Config.Appearance.anim.curves.standardAccel
+                easing.type: Config.Anim.inCubic
             }
             PropertyAction {}
             Anim {
                 to: root.animateTo
-                easing.bezierCurve: Config.Appearance.anim.curves.standardDecel
+                easing.type: Config.Anim.globalCurve
             }
         }
     }
@@ -42,6 +42,6 @@ Text {
         target: root
         property: root.animateProp
         duration: root.animateDuration / 2
-        easing.type: Easing.BezierSpline
+        easing.type: Config.Anim.globalCurve
     }
 }

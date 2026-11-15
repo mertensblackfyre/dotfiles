@@ -71,8 +71,6 @@ PanelWindow {
                 Layout.bottomMargin: Config.Appearance.padding.normal
                 cornerRadius: Config.Appearance.rounding.normal
                 Wifi {}
-                Bluetooth {}
-                Battery {}
             }
         }
     }

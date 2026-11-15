@@ -52,7 +52,7 @@ Item {
     readonly property real transparencyBase: Math.max(0, Math.min(1, root.rawTransparencyBase - (root.isLightMode ? 0.1 : 0)))
     FileView {
         id: colorFile
-        path: "/home/mertens/.cache/wal/colors.json"
+        path: "/home/mertens/.cache/matugen/colors.json"
         blockLoading: true
         watchChanges: true
         onFileChanged: {

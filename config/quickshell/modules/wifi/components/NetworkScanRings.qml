@@ -27,7 +27,7 @@ Item {
                 running: Services.Network.scanning
                 loops: Animation.Infinite
                 PauseAnimation {
-                    duration: 2 * 650
+                    duration: index * 650
                 }
                 ParallelAnimation {
                     Widgets.Anim {

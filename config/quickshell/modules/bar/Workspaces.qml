@@ -39,6 +39,7 @@ Column {
 
             HoverHandler {
                 id: hoverHandler
+                cursorShape: Qt.PointingHandCursor
             }
 
             MouseArea {

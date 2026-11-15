@@ -1,7 +1,7 @@
-// services/ShellState.qml
 pragma Singleton
 import Quickshell
 import QtQuick
+import "../config" as Config
 
 Singleton {
     id: root
@@ -10,11 +10,10 @@ Singleton {
     property real panelWidth: 0
     property real panelHeight: 0
     property string active: ""
-    property string anchor: "bottom left"
 
     Timer {
         id: destroyTimer
-        interval: 250
+        interval: Config.Anim.slow + 50
         repeat: false
         onTriggered: {
             root.visible = false;
@@ -22,12 +21,11 @@ Singleton {
         }
     }
 
-    function _show(name, w, h, anch) {
+    function _show(name, w, h) {
         destroyTimer.stop();
         active = name;
         panelWidth = w;
         panelHeight = h;
-        if (anch) anchor = anch;
         visible = true;
     }
 

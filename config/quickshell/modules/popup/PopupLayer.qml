@@ -28,9 +28,15 @@ Item {
     }
 
     Behavior on implicitHeight {
-        Widgets.Anim {}
+        NumberAnimation {
+            duration: Config.Anim.slow
+            easing.type: Config.Anim.globalCurve
+        }
     }
     Behavior on implicitWidth {
-        Widgets.Anim {}
+        NumberAnimation {
+            duration: Config.Anim.slow
+            easing.type: Config.Anim.globalCurve
+        }
     }
 }

@@ -30,6 +30,13 @@ Rectangle {
     border.color: borderColor
     color: (hover.hovered || root.active) ? rectColor : rectFallbackColor
 
+    Behavior on color {
+        ColorAnim {}
+    }
+    Behavior on border.color {
+        ColorAnim {}
+    }
+
     MaterialIcon {
         id: iconElement
         anchors.centerIn: parent

@@ -2,13 +2,13 @@
 -- Changing these variables with matugen still enabled will overwrite them.
 
 return {
-    text_color = "rgba(5e5e5eFF)",
-    entry_background_color = "rgba(ffffff11)",
-    entry_border_color = "rgba(91919155)",
-    entry_color = "rgba(5e5e5eFF)",
+    text_color = "rgba(abedffFF)",
+    entry_background_color = "rgba(001f2611)",
+    entry_border_color = "rgba(86939755)",
+    entry_color = "rgba(abedffFF)",
     font_family = "Google Sans Flex Medium",
     font_family_clock = "Google Sans Flex Medium",
     font_material_symbols = "Material Symbols Rounded",
-    background_image = "/home/mertens/Pictures/assets/wallpapers/kanji.png",
+    background_image = "/home/mertens/Pictures/assets/wallpapers/pixelp.png",
 }
 

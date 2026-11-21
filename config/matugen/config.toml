@@ -6,12 +6,16 @@ input_path = '~/.config/matugen/templates/colors.json'
 output_path = '~/.cache/matugen/colors.json'
 
 [templates.hyprland]
-input_path = '~/.config/matugen/templates/colors.lua'
+input_path = '~/.config/matugen/templates/hypr/colors.lua'
 output_path = '~/.config/hypr/colors/colors.lua'
 
-#[templates.hyprlock]
-#input_path = '~/.config/matugen/templates/colors.conf'
-#output_path = '~/.config/hypr/colors/colors.conf'
+[templates.hyprlock]
+input_path = "~/.config/matugen/templates/hypr/hyprlock.conf"
+output_path = "~/.config/hypr/hyprlock.conf"
+
+[templates.hyprpaper]
+input_path = "~/.config/matugen/templates/hypr/hyprpaper.conf"
+output_path = "~/.config/hypr/hyprpaper.conf"
 
 [templates.gtk3]
 input_path = '~/.config/matugen/templates/gtk-3.0/gtk.css'

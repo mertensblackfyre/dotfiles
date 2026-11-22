@@ -98,7 +98,7 @@ func main() {
 
 	wal := random_wall()
 
-	wal_path := flag.String("wallpaper", "", "optional path to a wallpaper image")
+	wal_path := flag.String("wal", "", "optional path to a wallpaper image")
 	flag.Parse()
 
 	if *wal_path != "" {

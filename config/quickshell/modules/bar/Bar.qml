@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import "../../widgets" as Widgets
 import "../../config" as Config
+import "../../services" as Services
 
 PanelWindow {
     id: root
@@ -59,18 +60,115 @@ PanelWindow {
             Item {
                 Layout.fillHeight: true
             }
-            Widgets.Pill {
-                Layout.alignment: Qt.AlignHCenter
-                color: "transparent"
-                cornerRadius: Config.Appearance.rounding.normal
-                Clock {}
-            }
 
             Widgets.Pill {
                 Layout.alignment: Qt.AlignHCenter
+                color: "transparent"
+                cornerRadius: Config.Appearance.rounding.full
+                Clock {}
+            }
+
+            // StatusIcons pill – Caelestia style
+            Rectangle {
+                id: statusIconsPill
+                Layout.alignment: Qt.AlignHCenter
+                implicitWidth: Math.max(0, barBackground.width - 8)
+                implicitHeight: statusColumn.implicitHeight + Config.Appearance.padding.normal * 2
+                radius: Config.Appearance.rounding.full
+                color: Config.Theme.surfaceLayer(Config.Theme.surfaceContainer, 1)
+
+                Behavior on color { Widgets.ColorAnim {} }
+
+                ColumnLayout {
+                    id: statusColumn
+                    anchors.centerIn: parent
+                    spacing: Config.Appearance.spacing.smaller
+
+                    Wifi {
+                        Layout.alignment: Qt.AlignHCenter
+                        MouseArea {
+                            anchors.fill: parent
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: {
+                                if (Services.ShellState.visible && Services.ShellState.active === "wifi") {
+                                    Services.ShellState._hide();
+                                } else {
+                                    Services.ShellState._show("wifi", 450, 560);
+                                }
+                            }
+                        }
+                    }
+
+                    Bluetooth {
+                        Layout.alignment: Qt.AlignHCenter
+                        MouseArea {
+                            anchors.fill: parent
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: {
+                                if (Services.ShellState.visible && Services.ShellState.active === "bt") {
+                                    Services.ShellState._hide();
+                                } else {
+                                    Services.ShellState._show("bt", 450, 560);
+                                }
+                            }
+                        }
+                    }
+
+                    Battery {
+                        Layout.alignment: Qt.AlignHCenter
+                        MouseArea {
+                            anchors.fill: parent
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: {
+                                if (Services.ShellState.visible && Services.ShellState.active === "battery") {
+                                    Services.ShellState._hide();
+                                } else {
+                                    Services.ShellState._show("battery", 340, 180);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Power button – Caelestia style
+            Rectangle {
+                id: powerButton
+                Layout.alignment: Qt.AlignHCenter
                 Layout.bottomMargin: Config.Appearance.padding.normal
-                cornerRadius: Config.Appearance.rounding.normal
-                Wifi {}
+                implicitWidth: Math.max(0, barBackground.width - 8)
+                implicitHeight: implicitWidth
+                radius: Config.Appearance.rounding.full
+                color: powerHover.hovered
+                    ? Qt.rgba(Config.Theme.error.r, Config.Theme.error.g, Config.Theme.error.b, 0.14)
+                    : "transparent"
+
+                Behavior on color { Widgets.ColorAnim {} }
+
+                HoverHandler {
+                    id: powerHover
+                    cursorShape: Qt.PointingHandCursor
+                }
+
+                Widgets.MaterialIcon {
+                    anchors.centerIn: parent
+                    text: "power_settings_new"
+                    color: Config.Theme.error
+                    font.pixelSize: Config.Appearance.font.size.larger
+                    font.bold: true
+                }
+
+                MouseArea {
+                    anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: {
+                        if (Services.ShellState.visible && Services.ShellState.active === "session") {
+                            Services.ShellState._hide();
+                        } else {
+                            Services.ShellState._show("session", 96, 270);
+                        }
+                    }
+                }
             }
         }
     }

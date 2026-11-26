@@ -35,18 +35,30 @@ PanelWindow {
         onTriggered: win.closePanel()
     }
 
+    Timer {
+        id: closeTimer
+        interval: Config.Appearance.anim.durations.expressiveDefaultSpatial
+        repeat: false
+        onTriggered: {
+            win._visible = false;
+            win._width = 0;
+            win._height = 0;
+        }
+    }
+
     PopupLayer {
         id: root
-        anchors.centerIn: parent
-        baseWidth: 0
-        baseHeight: 20
+        anchors.bottom: parent.bottom
+        anchors.horizontalCenter: parent.horizontalCenter
+        baseWidth: 200
+        baseHeight: 0
         expandHeight: win._height
         expandWidth: win._width
 
         topRightRadius: Config.Appearance.rounding.normal
         topLeftRadius: Config.Appearance.rounding.normal
 
-        expand: true
+        expand: win._expand
 
         HoverHandler {
             id: winHover
@@ -73,6 +85,17 @@ PanelWindow {
         Loader {
             id: appLoader
             anchors.fill: parent
+            clip: true
+            opacity: win._expand ? 1 : 0
+
+            Behavior on opacity {
+                NumberAnimation {
+                    duration: Config.Appearance.anim.durations.expressiveEffects
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: Config.Appearance.anim.curves.expressiveEffects
+                }
+            }
+
             sourceComponent: Component {
                 Components.AppLauncher {
                     onCloseRequested: win.closePanel()
@@ -82,15 +105,22 @@ PanelWindow {
     }
     function closePanel() {
         win._expand = false;
-        win._width = 0;
-        win._height = 0;
+        closeTimer.restart();
     }
     function openPanel(w: string, h: string) {
         hideTimer.stop();
+        closeTimer.stop();
         win._width = parseInt(w) || 450;
         win._height = parseInt(h) || 520;
-        win._visible = true;
-        win._expand = true;
+        if (!win._visible) {
+            win._expand = false;
+            win._visible = true;
+            Qt.callLater(function() {
+                win._expand = true;
+            });
+        } else {
+            win._expand = true;
+        }
         if (appLoader.item && typeof appLoader.item._reset === "function") {
             appLoader.item._reset();
         }

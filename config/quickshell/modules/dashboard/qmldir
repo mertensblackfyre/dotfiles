@@ -1,0 +1,7 @@
+module modules.dashboard
+
+Dashboard 1.0 Dashboard.qml
+DashHome 1.0 DashHome.qml
+DashSystem 1.0 DashSystem.qml
+StatCard 1.0 StatCard.qml
+Speedometer 1.0 Speedometer.qml

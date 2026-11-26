@@ -1,4 +1,3 @@
-// modules/bar/Bluetooth.qml
 import QtQuick
 import QtQuick.Layouts
 import "../../widgets" as Widgets
@@ -11,17 +10,18 @@ Item {
     property bool isBluetoothOn: Services.Bluetooth.btPowered
     property bool isConnected: Services.Bluetooth.allDevices.some(d => d.connected)
 
-    width: icon.width - Config.Appearance.padding.large
-    height: icon.height - Config.Appearance.padding.large
+    implicitWidth: icon.implicitWidth
+    implicitHeight: icon.implicitHeight
+    width: implicitWidth
+    height: implicitHeight
 
     Layout.alignment: Qt.AlignHCenter
 
-    Widgets.IconButton {
+    Widgets.MaterialIcon {
         id: icon
-
         anchors.centerIn: parent
 
-        iconText: {
+        text: {
             if (!root.isBluetoothOn)
                 return "bluetooth_disabled";
             if (root.isConnected)
@@ -29,17 +29,14 @@ Item {
             return "bluetooth";
         }
 
-        pixelSize: Config.Appearance.font.size.extraLarge - 8
-        customRadius: Config.Appearance.rounding.normal
+        font.pixelSize: Config.Appearance.font.size.extraLarge - 10
+        fill: 1
+        color: (Services.ShellState.visible && Services.ShellState.active === "bt")
+            ? Config.Theme.primary
+            : Config.Theme.secondary
 
-        rectColor:"transparent"
-        rectFallbackColor: rectColor
-
-        iconColor: Config.Theme.primaryOn
-        iconFallbackColor: iconColor
-
-        onClicked: {
-            Services.ShellState._show("bt", 450, 560);
+        Behavior on color {
+            Widgets.ColorAnim {}
         }
     }
 }

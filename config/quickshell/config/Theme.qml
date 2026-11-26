@@ -1,9 +1,10 @@
 // config/Theme.qml
 pragma Singleton
 import QtQuick
+import Quickshell
 import Quickshell.Io
 
-Item {
+Singleton {
     id: root
 
     property color background: "#191113"
@@ -42,7 +43,7 @@ Item {
     property color tertiary: "#efbc94"
     property color tertiaryContainer: "#623f20"
 
-    property bool isLightMode: false
+    property bool isLightMode: getLuminance(background) > 0.5
     property real wallLuminance: 0.5
 
     property bool transparencyEnabled: true
@@ -50,70 +51,84 @@ Item {
     property real transparencyLayers: 0.95
 
     readonly property real transparencyBase: Math.max(0, Math.min(1, root.rawTransparencyBase - (root.isLightMode ? 0.1 : 0)))
+
+    readonly property string _matugenPath: (Quickshell.env("HOME") || "/home/mertens") + "/.cache/matugen/colors.json"
+
     FileView {
         id: colorFile
-        path: "/home/mertens/.cache/matugen/colors.json"
+        path: root._matugenPath
         blockLoading: true
         watchChanges: true
-        onFileChanged: {
-            colorFile.reload();
-            root._apply();
-        }
+        onLoaded: root._apply()
+        onLoadFailed: retryTimer.restart()
+        onFileChanged: colorFile.reload()
+    }
+
+    Timer {
+        id: retryTimer
+        interval: 500
+        repeat: false
+        onTriggered: colorFile.reload()
     }
 
     function _apply() {
         try {
-            const c = JSON.parse(colorFile.text());
+            const raw = colorFile.text();
+            if (!raw || raw.trim() === "")
+                return;
+            const c = JSON.parse(raw);
             if (!c)
                 return;
-            root.primary = c.primary ?? root.primary;
-            root.background = c.background ?? root.background;
-            root.backgroundOn = c.on_background ?? root.backgroundOn;
-            root.error = c.error ?? root.error;
-            root.errorContainer = c.error_container ?? root.errorContainer;
-            root.inverseOnSurface = c.inverse_on_surface ?? root.inverseOnSurface;
-            root.inversePrimary = c.inverse_primary ?? root.inversePrimary;
-            root.inverseSurface = c.inverse_surface ?? root.inverseSurface;
-            root.errorOn = c.on_error ?? root.errorOn;
-            root.errorContainerOn = c.on_error_container ?? root.errorContainerOn;
-            root.primaryOn = c.on_primary ?? root.primaryOn;
-            root.primaryContainer = c.primary_container ?? root.primaryContainer;
-            root.primaryContainerOn = c.on_primary_container ?? root.primaryContainerOn;
-            root.secondaryOn = c.on_secondary ?? root.secondaryOn;
-            root.secondaryContainerOn = c.on_secondary_container ?? root.secondaryContainerOn;
-            root.surface = c.surface ?? root.surface;
-            root.surfaceOn = c.on_surface ?? root.surfaceOn;
-            root.surfaceVariantOn = c.on_surface_variant ?? root.surfaceVariantOn;
-            root.tertiaryOn = c.on_tertiary ?? root.tertiaryOn;
-            root.tertiaryContainerOn = c.on_tertiary_container ?? root.tertiaryContainerOn;
-            root.outline = c.outline ?? root.outline;
-            root.outlineVariant = c.outline_variant ?? root.outlineVariant;
-            root.primaryFixed = c.primary_fixed ?? root.primaryFixed;
-            root.secondary = c.secondary ?? root.secondary;
-            root.secondaryContainer = c.secondary_container ?? root.secondaryContainer;
-            root.surfaceBright = c.surface_bright ?? root.surfaceBright;
-            root.surfaceContainer = c.surface_container ?? root.surfaceContainer;
-            root.surfaceContainerHigh = c.surface_container_high ?? root.surfaceContainerHigh;
-            root.surfaceContainerHighest = c.surface_container_highest ?? root.surfaceContainerHighest;
-            root.surfaceContainerLow = c.surface_container_low ?? root.surfaceContainerLow;
-            root.surfaceContainerLowest = c.surface_container_lowest ?? root.surfaceContainerLowest;
-            root.surfaceDim = c.surface_dim ?? root.surfaceDim;
-            root.surfaceVariant = c.surface_variant ?? root.surfaceVariant;
-            root.tertiary = c.tertiary ?? root.tertiary;
-            root.tertiaryContainer = c.tertiary_container ?? root.tertiaryContainer;
+            root.primary = c.primary || root.primary;
+            root.background = c.background || root.background;
+            root.backgroundOn = c.on_background || root.backgroundOn;
+            root.error = c.error || root.error;
+            root.errorContainer = c.error_container || root.errorContainer;
+            root.inverseOnSurface = c.inverse_on_surface || root.inverseOnSurface;
+            root.inversePrimary = c.inverse_primary || root.inversePrimary;
+            root.inverseSurface = c.inverse_surface || root.inverseSurface;
+            root.errorOn = c.on_error || root.errorOn;
+            root.errorContainerOn = c.on_error_container || root.errorContainerOn;
+            root.primaryOn = c.on_primary || root.primaryOn;
+            root.primaryContainer = c.primary_container || root.primaryContainer;
+            root.primaryContainerOn = c.on_primary_container || root.primaryContainerOn;
+            root.secondaryOn = c.on_secondary || root.secondaryOn;
+            root.secondaryContainerOn = c.on_secondary_container || root.secondaryContainerOn;
+            root.surface = c.surface || root.surface;
+            root.surfaceOn = c.on_surface || root.surfaceOn;
+            root.surfaceVariantOn = c.on_surface_variant || root.surfaceVariantOn;
+            root.tertiaryOn = c.on_tertiary || root.tertiaryOn;
+            root.tertiaryContainerOn = c.on_tertiary_container || root.tertiaryContainerOn;
+            root.outline = c.outline || root.outline;
+            root.outlineVariant = c.outline_variant || root.outlineVariant;
+            root.primaryFixed = c.primary_fixed || root.primaryFixed;
+            root.secondary = c.secondary || root.secondary;
+            root.secondaryContainer = c.secondary_container || root.secondaryContainer;
+            root.surfaceBright = c.surface_bright || root.surfaceBright;
+            root.surfaceContainer = c.surface_container || root.surfaceContainer;
+            root.surfaceContainerHigh = c.surface_container_high || root.surfaceContainerHigh;
+            root.surfaceContainerHighest = c.surface_container_highest || root.surfaceContainerHighest;
+            root.surfaceContainerLow = c.surface_container_low || root.surfaceContainerLow;
+            root.surfaceContainerLowest = c.surface_container_lowest || root.surfaceContainerLowest;
+            root.surfaceDim = c.surface_dim || root.surfaceDim;
+            root.surfaceVariant = c.surface_variant || root.surfaceVariant;
+            root.tertiary = c.tertiary || root.tertiary;
+            root.tertiaryContainer = c.tertiary_container || root.tertiaryContainer;
         } catch (e) {
             console.warn("Theme parse error:", e);
+            retryTimer.restart();
         }
     }
 
     Component.onCompleted: _apply()
-    function getLuminance(c: color): real {
+
+    function getLuminance(c) {
         if (c.r === 0 && c.g === 0 && c.b === 0)
             return 0;
-        return Math.sqrt(0.299 * (c.r ** 2) + 0.587 * (c.g ** 2) + 0.114 * (c.b ** 2));
+        return Math.sqrt(0.299 * (c.r * c.r) + 0.587 * (c.g * c.g) + 0.114 * (c.b * c.b));
     }
 
-    function alterColour(c: color, a: real, layerIndex: int): color {
+    function alterColour(c, a, layerIndex) {
         const luminance = root.getLuminance(c);
         if (luminance === 0)
             return Qt.rgba(c.r, c.g, c.b, a);
@@ -125,14 +140,15 @@ Item {
         return Qt.rgba(Math.max(0, Math.min(1, c.r * scale)), Math.max(0, Math.min(1, c.g * scale)), Math.max(0, Math.min(1, c.b * scale)), a);
     }
 
-    function surfaceLayer(c: color, layerIndex: var): color {
+    function surfaceLayer(c, layerIndex) {
         if (!root.transparencyEnabled)
             return c;
 
-        return layerIndex === 0 ? Qt.rgba(c.r, c.g, c.b, root.transparencyBase) : root.alterColour(c, root.transparencyLayers, layerIndex ?? 1);
+        const idx = (layerIndex === undefined || layerIndex === null) ? 1 : layerIndex;
+        return idx === 0 ? Qt.rgba(c.r, c.g, c.b, root.transparencyBase) : root.alterColour(c, root.transparencyLayers, idx);
     }
 
-    function on(c: color): color {
+    function on(c) {
         if (c.hslLightness < 0.5)
             return Qt.hsla(c.hslHue, c.hslSaturation, 0.9, 1);
         return Qt.hsla(c.hslHue, c.hslSaturation, 0.1, 1);

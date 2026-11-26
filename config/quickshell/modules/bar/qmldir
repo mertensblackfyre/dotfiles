@@ -7,3 +7,4 @@ Clock 1.0 Clock.qml
 Wifi 1.0 Wifi.qml
 Battery 1.0 Battery.qml
 Bluetooth 1.0 Bluetooth.qml
+Vpn 1.0 Vpn.qml

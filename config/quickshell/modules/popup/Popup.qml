@@ -3,6 +3,7 @@ import QtQuick
 import "../wifi"
 import "../bluetooth"
 import "../battery"
+import "../session"
 import "../../services" as Services
 import "../../widgets" as Widgets
 import "../../config" as Config
@@ -22,7 +23,7 @@ PanelWindow {
     color: "transparent"
     implicitWidth: Services.ShellState.panelWidth + 50
 
-    visible: Services.ShellState.visible || hideTimer.running
+    visible: Services.ShellState.visible
     margins.left: 35
 
     Timer {
@@ -42,7 +43,7 @@ PanelWindow {
         baseHeight: 20
         expandHeight: Services.ShellState.panelHeight
         expandWidth: Services.ShellState.panelWidth
-        expand: Services.ShellState.visible
+        expand: Services.ShellState.isOpen
 
         topRightRadius: Config.Appearance.rounding.normal
 
@@ -73,33 +74,38 @@ PanelWindow {
         Column {
             anchors.fill: parent
             spacing: 0
+            clip: true
+            opacity: Services.ShellState.isOpen ? 1 : 0
+
+            Behavior on opacity {
+                NumberAnimation {
+                    duration: Config.Appearance.anim.durations.expressiveEffects
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: Config.Appearance.anim.curves.expressiveEffects
+                }
+            }
 
             Widgets.TabSwitcher {
                 id: tabSwitcher
                 width: parent.width
                 orientation: "horizontal"
                 divider: true
+                visible: Services.ShellState.active !== "battery" && Services.ShellState.active !== "session"
                 currentPage: Services.ShellState.active
                 model: [
                     { key: "wifi", icon: "wifi", label: "Wi-Fi" },
-                    { key: "bt", icon: "bluetooth", label: "Bluetooth" },
-                    { key: "battery", icon: "battery_charging_full", label: "Battery" }
+                    { key: "bt", icon: "bluetooth", label: "Bluetooth" }
                 ]
                 onPageChanged: function(key) {
-                    if (key === "battery") {
-                        Services.ShellState.panelWidth = 480;
-                        Services.ShellState.panelHeight = 260;
-                    } else {
-                        Services.ShellState.panelWidth = 450;
-                        Services.ShellState.panelHeight = 560;
-                    }
+                    Services.ShellState.panelWidth = 450;
+                    Services.ShellState.panelHeight = 560;
                     Services.ShellState.active = key;
                 }
             }
 
             Item {
                 width: parent.width
-                height: parent.height - tabSwitcher.height
+                height: parent.height - (tabSwitcher.visible ? tabSwitcher.height : 0)
 
                 Loader {
                     anchors.fill: parent
@@ -111,6 +117,8 @@ PanelWindow {
                             return bluetoothComponent;
                         case "battery":
                             return battComponent;
+                        case "session":
+                            return sessionComponent;
                         default:
                             return null;
                         }
@@ -130,6 +138,10 @@ PanelWindow {
         Component {
             id: battComponent
             BatteryPanel {}
+        }
+        Component {
+            id: sessionComponent
+            SessionPanel {}
         }
     }
 }

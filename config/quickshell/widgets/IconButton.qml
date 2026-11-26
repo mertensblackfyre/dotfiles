@@ -22,8 +22,10 @@ Rectangle {
 
     signal clicked
 
-    implicitWidth: iconElement.width + Config.Appearance.padding.large
-    implicitHeight: iconElement.height + Config.Appearance.padding.large
+    readonly property int _size: Math.max(iconElement.implicitWidth, root.pixelSize) + Config.Appearance.padding.large
+
+    implicitWidth: _size
+    implicitHeight: _size
 
     radius: customRadius
     anchors.centerIn: parent
@@ -43,6 +45,8 @@ Rectangle {
         text: root.iconText
         color: (hover.hovered || root.active) ? root.iconColor : root.iconFallbackColor
         font.pixelSize: root.pixelSize
+        lineHeight: root.pixelSize
+        lineHeightMode: Text.FixedHeight
         Behavior on color {
             ColorAnim {}
         }

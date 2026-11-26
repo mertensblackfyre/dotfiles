@@ -7,7 +7,6 @@ import "../services" as Services
 QtObject {
     id: root
 
-    // "slide" | "parallax" | "none"
     property string style: "slide"
 
     property real speedMultiplier: 1.0
@@ -31,7 +30,6 @@ QtObject {
         root.curveStyle = val;
     }
 
-    // Standard durations automatically scaled by speedMultiplier
     readonly property int superFast:  Math.max(0, Math.round(80 / speedMultiplier))
     readonly property int fast:       Math.max(0, Math.round(100 / speedMultiplier))
     readonly property int color:      Math.max(0, Math.round(120 / speedMultiplier))

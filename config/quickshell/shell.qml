@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import Quickshell
 import "modules/bar"
 import "modules/popup"
+import "modules/dashboard"
 import "widgets"
 import QtQuick
 
@@ -24,6 +25,9 @@ ShellRoot {
     }
     Popup {
         id: pop
+    }
+    Dashboard {
+        id: dashboard
     }
     Launcher {}
 }

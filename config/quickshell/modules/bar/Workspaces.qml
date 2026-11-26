@@ -15,8 +15,9 @@ Column {
         }
 
         Text {
-            property bool isActive: Hyprland.focusedWorkspace?.id === modelData.id
+            property bool isActive: Hyprland.focusedWorkspace && Hyprland.focusedWorkspace.id === modelData.id
             property bool isHovered: hoverHandler.hovered
+            readonly property bool isOccupied: (modelData.toplevels && modelData.toplevels.values && modelData.toplevels.values.length > 0)
 
             function toJapanese(num) {
                 const kanji = ["一", "二", "三", "四", "五", "六", "七", "八", "九", "十"];
@@ -28,10 +29,20 @@ Column {
                 ? Config.Theme.primaryOn
                 : isHovered
                     ? Config.Theme.primaryOn
-                    : Config.Theme.backgroundOn
+                    : isOccupied
+                        ? Config.Theme.backgroundOn
+                        : Qt.rgba(Config.Theme.backgroundOn.r, Config.Theme.backgroundOn.g, Config.Theme.backgroundOn.b, 0.4)
 
-                    font.pixelSize: Config.Appearance.font.size.normal
+            font.pixelSize: Config.Appearance.font.size.normal
             font.bold: true
+
+            scale: isActive ? 1.15 : (isHovered ? 1.05 : 1.0)
+            Behavior on scale {
+                NumberAnimation {
+                    duration: Config.Anim.fast
+                    easing.type: Config.Anim.globalCurve
+                }
+            }
 
             Behavior on color {
                 Widgets.ColorAnim {}

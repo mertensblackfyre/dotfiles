@@ -6,6 +6,7 @@ import "../config" as Config
 Singleton {
     id: root
     property bool visible: false
+    property bool isOpen: false
 
     property real panelWidth: 0
     property real panelHeight: 0
@@ -13,11 +14,13 @@ Singleton {
 
     Timer {
         id: destroyTimer
-        interval: Config.Anim.slow + 50
+        interval: Config.Appearance.anim.durations.expressiveDefaultSpatial
         repeat: false
         onTriggered: {
             root.visible = false;
             root.active = "";
+            root.panelWidth = 0;
+            root.panelHeight = 0;
         }
     }
 
@@ -26,12 +29,19 @@ Singleton {
         active = name;
         panelWidth = w;
         panelHeight = h;
-        visible = true;
+        if (!visible) {
+            isOpen = false;
+            visible = true;
+            Qt.callLater(function() {
+                root.isOpen = true;
+            });
+        } else {
+            isOpen = true;
+        }
     }
 
     function _hide() {
-        panelWidth = 0;
-        panelHeight = 0;
+        isOpen = false;
         destroyTimer.restart();
     }
 }

@@ -10,19 +10,24 @@ Item {
     id: root
 
     property var battery: UPower.displayDevice
-    property bool charging: battery?.state === UPowerDeviceState.Charging
-    property int percent: Math.round((battery?.percentage ?? 0) * 100)
+    property bool charging: battery && battery.state === UPowerDeviceState.Charging ? true : false
+    property int percent: battery ? Math.round(battery.percentage * 100) : 0
 
-    width: icon.width - Config.Appearance.padding.large
-    height: icon.height - Config.Appearance.padding.large
+    implicitWidth: icon.implicitWidth
+    implicitHeight: icon.implicitHeight
+    width: implicitWidth
+    height: implicitHeight
 
     Layout.alignment: Qt.AlignHCenter
 
-    Widgets.IconButton {
+    Widgets.MaterialIcon {
         id: icon
         anchors.centerIn: parent
 
-        iconText: {
+        text: {
+            if (!root.battery || !root.battery.isLaptopBattery) {
+                return "bolt";
+            }
             if (root.charging)
                 return "battery_charging_full";
             if (root.percent >= 90)
@@ -36,23 +41,21 @@ Item {
             return "battery_1_bar";
         }
 
-        pixelSize: Config.Appearance.font.size.extraLarge - 8
-        customRadius: Config.Appearance.rounding.normal
+        font.pixelSize: Config.Appearance.font.size.extraLarge - 10
+        fill: 1
+        lineHeight: font.pixelSize
+        lineHeightMode: Text.FixedHeight
 
-        rectColor: "transparent"
-        rectFallbackColor: rectColor
-
-        iconColor: {
+        color: {
+            if (Services.ShellState.visible && Services.ShellState.active === "battery")
+                return Config.Theme.primary;
             if (root.charging)
-                return Config.Theme.primaryOn;
-            if (root.percent <= 20)
+                return Config.Theme.secondary;
+            if (root.battery && root.battery.isLaptopBattery && root.percent <= 20)
                 return Config.Theme.error;
-            return Config.Theme.primaryOn;
+            return Config.Theme.secondary;
         }
-        iconFallbackColor: iconColor
 
-        onClicked: {
-            Services.ShellState._show("battery", 480, 260);
-        }
+        Behavior on color { Widgets.ColorAnim {} }
     }
 }

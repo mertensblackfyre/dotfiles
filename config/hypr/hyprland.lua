@@ -1,10 +1,11 @@
+
+local colors = require("colors")
 hl.monitor({
     output   = "",
     mode     = "preferred",
     position = "auto",
     scale    = "auto",
 })
-
 
 local terminal = "ghostty"
 local fileManager = "nautilus"
@@ -13,7 +14,6 @@ local menu = "quickshell ipc call win toggle \"450\" \"520\""
 hl.env("XCURSOR_SIZE", 24)
 
 hl.env("QT_QPA_PLATFORMTHEME", "qt5ct")
-
 hl.config({
     general = {
         gaps_in = 4,
@@ -31,7 +31,7 @@ hl.config({
             respect_gaps = true,
         },
         col = {
-            active_border = entry_border_color,
+            active_border = colors.entry_border_color,
             inactive_border = "rgba(31313600)",
         },
     },
@@ -70,7 +70,6 @@ hl.config({
         dim_special = 0.2,
     },
 })
-
 hl.config({
     animations = {
         enabled = true,
@@ -158,8 +157,8 @@ hl.bind(mainMod .. " + " .. "p", hl.dsp.window.pseudo())
 hl.bind(mainMod .. " + " .. "SHIFT" .. " + " .. "x", hl.dsp.exec_cmd("hyprlock"))
 
 hl.bind(mainMod .. " + " .. "l", hl.dsp.focus({ direction = "right" }))
-
 hl.bind(mainMod .. " + " .. "h", hl.dsp.focus({ direction = "left" }))
+hl.bind(mainMod .. " + " .. "g", hl.dsp.exec_cmd("quickshell ipc call dashboard toggle"))
 
 hl.bind(mainMod .. " + " .. "k", hl.dsp.focus({ direction = "up" }))
 
@@ -244,7 +243,6 @@ hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl --min-val=2 -q s
 hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("brightnessctl -q set 5%+"), { locked = true, repeating = true })
 
 
--- Autostart
 hl.on("hyprland.start", function()
     hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP HYPRLAND_INSTANCE_SIGNATURE")
     hl.exec_cmd("hyprpaper & quickshell & hyprsunset")

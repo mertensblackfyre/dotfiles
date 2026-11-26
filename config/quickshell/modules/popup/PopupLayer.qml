@@ -29,14 +29,16 @@ Item {
 
     Behavior on implicitHeight {
         NumberAnimation {
-            duration: Config.Anim.slow
-            easing.type: Config.Anim.globalCurve
+            duration: Config.Appearance.anim.durations.expressiveDefaultSpatial
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Config.Appearance.anim.curves.expressiveDefaultSpatial
         }
     }
     Behavior on implicitWidth {
         NumberAnimation {
-            duration: Config.Anim.slow
-            easing.type: Config.Anim.globalCurve
+            duration: Config.Appearance.anim.durations.expressiveDefaultSpatial
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Config.Appearance.anim.curves.expressiveDefaultSpatial
         }
     }
 }

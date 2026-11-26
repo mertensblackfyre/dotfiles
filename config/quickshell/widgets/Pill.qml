@@ -18,7 +18,7 @@ Rectangle {
     property int cornerRadius: 0
 
     property int _width: parent ? parent.width : 40
-    property int _height: contentColumn.implicitHeight + Config.Appearance.padding.large * 2
+    property int _height: contentColumn.implicitHeight + root.padding * 2
 
     radius: cornerRadius
 

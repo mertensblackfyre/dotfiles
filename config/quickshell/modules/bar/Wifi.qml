@@ -3,7 +3,6 @@ import QtQuick.Layouts
 import Quickshell.Networking
 import "../../widgets" as Widgets
 import "../../services" as Services
-import "../wifi" as Wifi
 import "../../config" as Config
 
 Item {
@@ -11,38 +10,30 @@ Item {
 
     property var wifiDevice: Networking.devices.values.find(d => d.type === DeviceType.Wifi)
     property var wifi: wifiDevice as WifiDevice
-    property int strength: wifi?.activeAccessPoint?.strength ?? 0
-    property bool secured: wifi?.activeAccessPoint?.secured ?? false
-    property bool connected: wifiDevice?.connected ?? false
+    property int strength: (wifi && wifi.activeAccessPoint) ? wifi.activeAccessPoint.strength : 0
+    property bool secured: (wifi && wifi.activeAccessPoint) ? wifi.activeAccessPoint.secured : false
+    property bool connected: wifiDevice && wifiDevice.connected ? true : false
 
-    width: icon.width - Config.Appearance.padding.large
-    height: icon.height - Config.Appearance.padding.large
-    implicitWidth: width
-    implicitHeight: height
+    implicitWidth: icon.implicitWidth
+    implicitHeight: icon.implicitHeight
+    width: implicitWidth
+    height: implicitHeight
 
     Layout.alignment: Qt.AlignHCenter
 
-    Widgets.IconButton {
+    Widgets.MaterialIcon {
         id: icon
         anchors.centerIn: parent
 
-        active: Services.ShellState.visible
-        iconText: Services.Icons.getNetworkIcon(root.strength, root.secured)
-        pixelSize: Config.Appearance.font.size.extraLarge - 8
-        customRadius: Config.Appearance.rounding.normal
+        text: Services.Icons.getNetworkIcon(root.strength, root.secured)
+        font.pixelSize: Config.Appearance.font.size.extraLarge - 10
+        fill: 1
+        color: (Services.ShellState.visible && Services.ShellState.active === "wifi")
+            ? Config.Theme.primary
+            : Config.Theme.secondary
 
-        rectColor: Qt.rgba(Config.Theme.primary.r, Config.Theme.primary.g, Config.Theme.primary.b, 0.22)
-        rectFallbackColor: "transparent"
-
-        iconColor: Config.Theme.primary
-        iconFallbackColor: Config.Theme.primaryOn
-
-        onClicked: {
-            if (Services.ShellState.visible) {
-                Services.ShellState._hide();
-            } else {
-                Services.ShellState._show("wifi", 450, 560);
-            }
+        Behavior on color {
+            Widgets.ColorAnim {}
         }
     }
 }

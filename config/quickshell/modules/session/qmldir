@@ -1,0 +1,3 @@
+module modules.session
+
+SessionPanel 1.0 SessionPanel.qml

@@ -67,7 +67,9 @@ flatpak install -y flathub com.usebottles.bottles
 flatpak install -y flathub in.cinny.Cinny    
 flatpak install -y flathub md.obsidian.Obsidian     
 flatpak install -y flathub net.ankiweb.Anki
-
+flatpak install -y flathub com.github.tchx84.Flatseal
+flatpak install -y flathub com.discordapp.Discord
+flatpak install -y flathub org.mozilla.thunderbird
 
 echo -e "${YELLOW}Enabling ly display manager...${NC}"
 sudo systemctl enable --now ly

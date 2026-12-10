@@ -456,10 +456,10 @@ Item {
                         label: "Night Light"
                         onToggled: {
                             if (root.nightLightOn) {
-                                nlToggleProc.command = ["pkill", "-x", "hyprsunset"];
+                                nlToggleProc.command = ["pkill", "-9", "hyprsunset"];
                                 root.nightLightOn = false;
                             } else {
-                                nlToggleProc.command = ["bash", "-c", "hyprsunset -t 4500 &"];
+                                nlToggleProc.command = ["bash", "-c", "hyprsunset"];
                                 root.nightLightOn = true;
                             }
                             nlToggleProc.running = true;

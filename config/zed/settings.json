@@ -1,0 +1,53 @@
+// Zed settings
+//
+// For information on how to configure Zed, see the Zed
+// documentation: https://zed.dev/docs/configuring-zed
+//
+// To see all of Zed's default settings without changing your
+// custom settings, run `zed: open default settings` from the
+// command palette (cmd-shift-p / ctrl-shift-p)
+{
+  "edit_predictions": {
+    "ollama": {
+      "api_url": "http://localhost:11434",
+      "model": "qwen2.5-coder:7b"
+    },
+    "provider": "zed"
+  },
+  "agent_servers": {
+    "antigravity-acp": {
+      "type": "registry"
+    }
+  },
+  "agent": {
+      "default_model": {
+        "provider": "ollama",
+        "model": "qwen2.5-coder:7b"
+      }
+    },
+    "language_models": {
+      "ollama": {
+        "api_url": "http://localhost:11434",
+        "context_window": 4096
+      }
+    },
+  "proxy": "",
+
+  "disable_ai": false,
+  "cli_default_open_behavior": "existing_window",
+  "autosave": {
+    "after_delay": {
+      "milliseconds": 1000
+    }
+  },
+  "ui_font_family": "SF Pro",
+  "buffer_font_weight": 350.0,
+  "project_panel": {
+    "dock": "left"
+  },
+  "icon_theme": "Material Icon Theme",
+  "ui_font_size": 16,
+  "buffer_font_size": 15.0,
+  "theme": "Yorumi Abyss",
+  "vim_mode": true,
+}
